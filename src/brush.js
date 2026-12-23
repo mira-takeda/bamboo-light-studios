@@ -19,18 +19,6 @@ export function stroke(seed) {
   return svg(1000, 26, d, 'stroke');
 }
 
-export function raggedEdge(seed) {
-  const r = rand(seed); let d = 'M-20 72V42', x = -20, y = 42;
-  while (x < 1600) { x += 5 + r() * 26; y += (34 + Math.sin(x * 0.006 + seed) * 18 - y) * 0.25 + (r() - 0.5) * 13; d += `L${x.toFixed(0)} ${Math.min(70, y).toFixed(1)}`; }
-  d += 'L1640 40V72Z';
-  for (let i = 0; i < 46; i++) {              // streaks and drops above the edge
-    const a = r() * 1600, b = 4 + r() * 32, w = 30 + r() * 210, t = 0.4 + r() * 1.5;
-    d += i % 4 ? `M${a.toFixed(0)} ${b.toFixed(1)}l${w.toFixed(0)} ${(r() * 3 - 1.5).toFixed(1)}l${(-w * 0.4).toFixed(0)} ${t.toFixed(1)}Z` : `M${a.toFixed(0)} ${b.toFixed(1)}m${-t * 2} 0a${t * 2} ${t * 2} 0 1 0 ${t * 4} 0a${t * 2} ${t * 2} 0 1 0 ${-t * 4} 0`;
-  }
-  return svg(1600, 72, d);
-}
-
 export function dress() {
   document.querySelectorAll('.file + .file').forEach((f, i) => f.before(stroke(11 + i * 7)));
-  document.querySelectorAll('.blueprint').forEach((m) => { m.prepend(raggedEdge(5)); m.append(raggedEdge(9)); });
 }

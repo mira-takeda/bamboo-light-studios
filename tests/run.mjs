@@ -35,10 +35,10 @@ async function plain() { // everything that does not need the 3D scene
   }));
   const p = await page(b);
   await p.waitForSelector('[data-fallback]');
-  check('Sin WebGL: ilustración y contenido completos', await p.evaluate(() => getComputedStyle(document.querySelector('.painting')).backgroundImage.includes('hero-') && document.querySelectorAll('article').length === 6));
+  check('Sin WebGL: ilustración y contenido completos', await p.evaluate(() => getComputedStyle(document.querySelector('.painting')).backgroundImage.includes('hero-') && document.querySelectorAll('article').length === 5));
   check('Sin WebGL: no se ofrece el control de gráficos', !(await p.locator('.graphics').isVisible()));
   await p.evaluate(async () => { for (const i of document.images) { i.loading = 'eager'; await i.decode().catch(() => {}); } });
-  check('Láminas cargadas y con descripción', await p.evaluate(() => document.images.length === 6 && [...document.images].every((i) => i.naturalWidth > 900 && i.alt.length > 40)));
+  check('Láminas cargadas y con descripción', await p.evaluate(() => document.images.length === 5 && [...document.images].every((i) => i.naturalWidth > 900 && i.alt.length > 40)));
   // keyboard
   const stops = [];
   for (let i = 0; i < 9; i++) { await p.keyboard.press('Tab'); stops.push(await p.evaluate(() => { const e = document.activeElement, s = getComputedStyle(e); return [e.textContent.trim().split('\n')[0].slice(0, 18), s.outlineStyle !== 'none']; })); }
@@ -58,7 +58,7 @@ async function plain() { // everything that does not need the 3D scene
   check('Un h1 y encabezados sin saltos', await p.evaluate(() => { const h = [...document.querySelectorAll('h1,h2,h3')].map((e) => +e.tagName[1]); return h.filter((x) => x === 1).length === 1 && h.every((x, i) => !i || x - h[i - 1] <= 1); }));
   await p.context().close();
   const n = await page(b, { javaScriptEnabled: false });
-  check('Sin JavaScript: texto y enlaces presentes', (await n.locator('article').count()) === 6 && await n.locator('.explore').isVisible());
+  check('Sin JavaScript: texto y enlaces presentes', (await n.locator('article').count()) === 5 && await n.locator('.explore').isVisible());
   // sound: nothing before the click, signal after it, silence when switched off
   const tap = () => {
     window.__ctx = 0; const A = window.AudioContext;
@@ -80,13 +80,13 @@ async function plain() { // everything that does not need the 3D scene
 async function moving() { // between sections; needs no 3D
   const b = await open(['--disable-3d-apis']);
   const p = await page(b); await p.waitForSelector('.flight', { state: 'attached' });
-  await p.waitForTimeout(500); const total = await p.evaluate(() => document.documentElement.scrollHeight), hidden = () => p.evaluate(() => [...document.querySelectorAll('h3, .opening, article img')].filter((e) => { const r = e.getBoundingClientRect(); return r.top > 0 && r.bottom < innerHeight * 0.8 && (e.classList.contains('wait')); }).map((e) => e.textContent || e.src));
+  await p.waitForTimeout(500); const total = await p.evaluate(() => document.documentElement.scrollHeight), hidden = () => p.evaluate(() => [...document.querySelectorAll('h3, article img')].filter((e) => { const r = e.getBoundingClientRect(); return r.top > 0 && r.bottom < innerHeight * 0.8 && (e.classList.contains('wait')); }).map((e) => e.textContent || e.src));
   let bad = []; const seen = new Set();
-  for (let y = 0; y < total; y += 300) { await p.evaluate((v) => scrollTo(0, v), y); await p.waitForTimeout(150); let h = await hidden(); if (h.length) { await p.waitForTimeout(700); h = await hidden(); } bad.push(...h.map((x) => y + ' ' + x.split('/').pop())); if (await p.locator('canvas.plate, canvas.plan').count()) seen.add(y); }
+  for (let y = 0; y < total; y += 300) { await p.evaluate((v) => scrollTo(0, v), y); await p.waitForTimeout(150); let h = await hidden(); if (h.length) { await p.waitForTimeout(700); h = await hidden(); } bad.push(...h.map((x) => y + ' ' + x.split('/').pop())); if (await p.locator('canvas.plate').count()) seen.add(y); }
   check('Al bajar, todo título y lámina a la vista aparece', bad.length === 0, bad.join(', '));
   check('Las láminas se pintan al llegar', seen.size > 5);
   await p.waitForTimeout(3600);
-  const left = await p.evaluate(() => [...document.querySelectorAll('.wait, .under, canvas.plate, canvas.plan')].map((e) => e.tagName + '.' + e.className + ' ' + (e.src || e.textContent).slice(-24)));
+  const left = await p.evaluate(() => [...document.querySelectorAll('.wait, .under, canvas.plate')].map((e) => e.tagName + '.' + e.className + ' ' + (e.src || e.textContent).slice(-24)));
   check('Al terminar quedan las imágenes completas', left.length === 0, left.join(', '));
   const grown = await p.evaluate(() => document.documentElement.scrollHeight) - total;
   check('El vuelo no alarga la página ni estorba clics', grown === 0 && await p.evaluate(() => getComputedStyle(document.querySelector('.flight')).pointerEvents === 'none'), `${grown} px`);
@@ -97,6 +97,13 @@ async function moving() { // between sections; needs no 3D
   const sizes = {}; for (const id of ['tiny-learner', 'aula-semilla']) { await at(`#${id} img`); await q.waitForTimeout(250); await at(`#${id} img`); const f = []; for (let i = 0; i < 4; i++) { await q.waitForTimeout(i === 3 ? 2500 : 550); f.push(Math.round((await q.screenshot({ clip: { x: 200, y: 80, width: 480, height: 340 } })).length / 1024)); } sizes[id] = f; }
   check('En pantalla se ve cómo se pinta', Object.values(sizes).every((f) => f[1] > 12 && f[3] >= f[0]), JSON.stringify(sizes) + ' KB por captura'); await q.context().close();
   check('Salto directo a Studio: el título se ve', await j.evaluate(() => !document.querySelector('#studio h3').classList.contains('wait'))); await j.context().close();
+  // the courier must stay on screen all the way down a phone
+  const c = await page(b, { viewport: { width: 390, height: 844 } }); await c.waitForSelector('.flight', { state: 'attached' }); await c.waitForTimeout(500);
+  const out = await c.evaluate(async () => { const o = [], g = CanvasRenderingContext2D.prototype, d = g.drawImage; let last = null; g.drawImage = function (i, ...a) { if (this.canvas.className === 'flight') { const m = this.getTransform(), k = this.canvas.width / innerWidth, top = this.canvas.getBoundingClientRect().top; last = [m.e / k, m.f / k + top, a[2] * 0.42]; } return d.call(this, i, ...a); };
+    const end = document.documentElement.scrollHeight - innerHeight; for (let y = 700; y <= end; y += 260) { scrollTo(0, y); await new Promise((f) => setTimeout(f, 420)); if (last && (last[0] - last[2] < -3 || last[0] + last[2] > innerWidth + 3 || last[1] < 0 || last[1] > innerHeight)) o.push([y, ...last.map(Math.round)].join('/')); } return o; });
+  const cut = await c.evaluate(async () => { const bad = [], end = document.documentElement.scrollHeight - innerHeight; for (let y = 1100; y < end - 300; y += 330) { scrollTo(0, y); await new Promise((f) => setTimeout(f, 600)); const f = document.querySelector('.flight'), k = f.width / innerWidth, d = f.getContext('2d').getImageData(0, Math.round((2 - f.getBoundingClientRect().top) * k), f.width, 6).data; let red = 0; for (let i = 0; i < d.length; i += 4) if (d[i + 3] > 120 && d[i] > 180 && d[i + 1] < 130) red++; if (!red) bad.push(y); } return bad; });
+  check('La línea llega sin cortes desde arriba', cut.length === 0, cut.join(', '));
+  check('Móvil: la nave nunca sale de la pantalla', out.length === 0, out.join(' ')); await c.context().close();
   const r = await page(b, { reducedMotion: 'reduce' }); await r.waitForTimeout(700);
   check('Movimiento reducido: sin vuelo y todo visible', await r.evaluate(() => !document.querySelector('.flight, .wait'))); await r.context().close();
   const o = await page(b, {}, '?graphics=off'); await o.waitForTimeout(700);

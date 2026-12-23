@@ -14,7 +14,7 @@ window.paint = async (name, w, h, samples, inkOnly = false, quality = 0.86) => {
   else { a = PLATES[name].build(); s = { ...a, camera: a.cam(w / h), vignette: true }; }
   r.setSize(w, h, false); art.begin(s, w, h, samples); while (!art.step());
   const f = new THREE.Vector3(...(a?.focus ?? s.core ?? s.centre)).project(s.camera); u.uFocus.value.set(f.x / 2 + 0.5, f.y / 2 + 0.5);
-  u.uReveal.value = 1; u.uTime.value = 40; u.uLive.value = 0; u.uClear.value = a?.cut ? 2 : a ? 1 : 0; u.uSoak.value = a?.lines || inkOnly ? 0 : a?.soak ?? 9;
+  u.uReveal.value = 1; u.uTime.value = 40; u.uLive.value = 0; u.uClear.value = a?.cut ? 2 : a ? 1 : 0; u.uSoak.value = inkOnly ? 0 : a?.soak ?? 9;
   art.present(); s.geometry.dispose();
   if (!inkOnly) return canvas.toDataURL('image/webp', quality);
   const s2 = document.createElement('canvas'); s2.width = 1000; s2.height = Math.round(1000 * h / w); s2.getContext('2d').drawImage(canvas, 0, 0, s2.width, s2.height); return s2.toDataURL('image/webp', 0.62);
