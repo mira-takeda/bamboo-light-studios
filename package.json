@@ -1,0 +1,30 @@
+{
+  "name": "bamboo-light-studios",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Website of Bamboo Light Studios, an independent AI research and game development studio.",
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview --port 4180 --strictPort",
+    "test": "node tests/run.mjs",
+    "deploy": "node tools/deploy.mjs"
+  },
+  "dependencies": {
+    "three": "0.188.0"
+  },
+  "devDependencies": {
+    "@fontsource-variable/archivo": "5.3.1",
+    "@fontsource-variable/m-plus-1": "5.3.2",
+    "@fontsource-variable/newsreader": "5.3.1",
+    "@fontsource/anton": "5.3.1",
+    "@fontsource/m-plus-1-code": "5.3.2",
+    "@fontsource/shippori-mincho": "5.3.1",
+    "playwright-core": "1.66.1",
+    "vite": "8.4.5"
+  }
+}
