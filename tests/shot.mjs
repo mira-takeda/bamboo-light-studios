@@ -7,10 +7,10 @@ p.on('console', (m) => console.log(m.type(), m.text().slice(0, 900)));
 p.on('pageerror', (e) => console.log('ERROR', e.message));
 const t = Date.now();
 await p.goto(`http://127.0.0.1:4180/?graphics=${['still', 'none'].includes(q) ? 'auto' : q}`);
-await p.waitForSelector('#forest.ready, [data-fallback]', { timeout: 90000, state: 'attached' }).catch((e) => console.log(e.message));
+await p.waitForSelector('#painting.ready, [data-fallback]', { timeout: 90000, state: 'attached' }).catch((e) => console.log(e.message));
 console.log('listo en', Date.now() - t, 'ms');
 await p.waitForTimeout(+wait);
 if (sel) { await p.locator(sel).scrollIntoViewIfNeeded(); await p.waitForTimeout(500); }
-console.log(JSON.stringify(await p.evaluate(() => ({ ...document.getElementById('forest').dataset, fallback: document.querySelector('.forest').dataset.fallback }))));
+console.log(JSON.stringify(await p.evaluate(() => ({ ...document.getElementById('painting').dataset, fallback: document.querySelector('.painting').dataset.fallback }))));
 await p.screenshot({ path: out, timeout: 60000, ...(process.env.CLIP ? { clip: JSON.parse(process.env.CLIP) } : {}), fullPage: !!process.env.FULL });
 await b.close();

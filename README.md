@@ -4,19 +4,26 @@ Sitio de [bamboolightstudios.com](https://bamboolightstudios.com/). La página e
 
 ## Cómo está hecho
 
-El texto, los proyectos y los enlaces son HTML normal: se leen sin JavaScript, sin WebGL y con lector de pantalla. El bosque es una capa aparte, dibujada en vivo con Three.js.
+El texto, los proyectos y los enlaces son HTML normal: se leen sin JavaScript, sin WebGL y con lector de pantalla.
+
+La portada es una acuarela técnica que se pinta en el navegador. Three.js dibuja una máquina construida por piezas, de ahí se calculan las líneas de tinta y las aguadas, y un último paso imita el agua: el pigmento se corre de la línea, se junta en los bordes y se asienta en el grano del papel. El cuadro se calcula una vez; después solo se animan el vapor, la luz y la profundidad, y por eso pesa poco.
+
+Las láminas de los proyectos salen del mismo motor, ya pintadas como imágenes. Su acabado indica el estado del trabajo: pintado si funciona y a medias si es investigación abierta.
 
 | Archivo | Qué contiene |
 | --- | --- |
 | `index.html` | Todo el texto del sitio |
 | `src/style.css` | Tipografía, color y composición |
-| `src/scene/forest.js` | Tallos, hojas, sendero, rocas y lluvia |
-| `src/scene/figure.js` | La persona y la rendija de luz |
-| `src/scene/post.js` | Niebla, rayos de luna y acabado de tinta |
-| `src/scene/quality.js` | Niveles gráficos |
+| `src/art/kit.js` | Piezas para construir: placas, juntas, cables, armaduras |
+| `src/art/machine.js` | La máquina, el dique y la ciudad de la portada |
+| `src/art/person.js` | La persona con mochila |
+| `src/art/plates.js` | Una escena por proyecto |
+| `src/art/paint.js` | Tinta, aguadas y papel |
+| `src/art/index.js` | Cámara, niveles gráficos y animación |
+| `src/motion.js` | Entre secciones: la nave, su línea roja y las láminas que se pintan al llegar |
 | `src/audio.js` | Ambiente sintetizado |
-| `tools/make-illustration.mjs` | Genera `public/forest.svg`, la ilustración que se ve sin WebGL |
-| `tools/make-social.mjs` | Genera `public/social.jpg` a partir de la propia escena |
+| `tools/plates.mjs` | `npm run plates`: pinta las láminas y la portada fija en `public/art/` |
+| `tools/make-social.mjs` | Genera `public/social.jpg` a partir de la portada |
 
 No hay imágenes de generadores, texturas descargadas ni grabaciones.
 
@@ -36,7 +43,7 @@ npm test          # con la vista previa abierta en otra terminal; usa Chrome
 
 ## Niveles gráficos
 
-Todos empiezan con una versión ligera. **Auto** mide la fluidez real: baja si el equipo sufre y sube solo si le sobra capacidad. **Ultra** nunca se activa solo. **Still** congela la imagen. Con ahorro de datos activado se muestra la ilustración. La escena se detiene en pestañas ocultas y al bajar por la página, y es una imagen fija si el sistema pide menos movimiento.
+El dibujo es el mismo en todos; cambia la resolución. **Auto** elige según el equipo y baja si le cuesta. **Ultra** nunca se activa solo. **Still** muestra la portada fija, igual que con ahorro de datos o sin WebGL. La animación se detiene en pestañas ocultas y al bajar por la página, y no hay movimiento si el sistema pide reducirlo. Lo mismo vale para la nave y las láminas, que siguen el scroll sin controlarlo.
 
 Para probar un nivel: `?graphics=low`, `medium`, `high`, `ultra` u `off`.
 

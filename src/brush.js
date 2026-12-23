@@ -32,5 +32,5 @@ export function raggedEdge(seed) {
 
 export function dress() {
   document.querySelectorAll('.file + .file').forEach((f, i) => f.before(stroke(11 + i * 7)));
-  document.querySelectorAll('.mist').forEach((m) => { m.prepend(raggedEdge(5)); m.append(raggedEdge(9)); });
+  document.querySelectorAll('.blueprint').forEach((m) => { m.prepend(raggedEdge(5)); m.append(raggedEdge(9)); });
 }

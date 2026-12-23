@@ -1,0 +1,23 @@
+<!doctype html><meta charset="utf-8"><link rel="icon" href="data:,"><canvas id="c"></canvas>
+<script type="module">
+import * as THREE from 'three';
+import { Painter } from '/src/art/paint.js';
+import { PLATES } from '/src/art/plates.js';
+import { dockScene } from '/src/art/machine.js';
+import { heroSubject } from '/src/art/index.js';
+const canvas = document.getElementById('c');
+const r = new THREE.WebGLRenderer({ canvas, preserveDrawingBuffer: true, depth: false, alpha: true }); r.outputColorSpace = THREE.LinearSRGBColorSpace; r.setPixelRatio(1);
+const art = new Painter(r), u = art.show.uniforms;
+window.paint = async (name, w, h, samples, inkOnly = false, quality = 0.86) => {
+  let s, a;
+  if (name.startsWith('hero')) s = heroSubject(dockScene(), w / h);
+  else { a = PLATES[name].build(); s = { ...a, camera: a.cam(w / h), vignette: true }; }
+  r.setSize(w, h, false); art.begin(s, w, h, samples); while (!art.step());
+  const f = new THREE.Vector3(...(a?.focus ?? s.core ?? s.centre)).project(s.camera); u.uFocus.value.set(f.x / 2 + 0.5, f.y / 2 + 0.5);
+  u.uReveal.value = 1; u.uTime.value = 40; u.uLive.value = 0; u.uClear.value = a?.cut ? 2 : a ? 1 : 0; u.uSoak.value = a?.lines || inkOnly ? 0 : a?.soak ?? 9;
+  art.present(); s.geometry.dispose();
+  if (!inkOnly) return canvas.toDataURL('image/webp', quality);
+  const s2 = document.createElement('canvas'); s2.width = 1000; s2.height = Math.round(1000 * h / w); s2.getContext('2d').drawImage(canvas, 0, 0, s2.width, s2.height); return s2.toDataURL('image/webp', 0.62);
+};
+window.PLATES = Object.fromEntries(Object.entries(PLATES).map(([k, v]) => [k, [v.w, v.h]])); window.ok = true;
+</script>

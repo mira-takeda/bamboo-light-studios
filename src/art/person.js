@@ -1,5 +1,4 @@
 import * as THREE from 'three';
-import { FIGURE, SLIT, groundY, LIGHT_GLSL } from './common.js';
 
 /* The investigator, seen from behind. Every volume is original and built here:
    stacked ellipses for the coat, swept tubes for limbs, a soft box for the pack. */
@@ -69,8 +68,8 @@ class Sculpt {
   }
 }
 
-export function buildFigure(uniforms, q) {
-  const s = new Sculpt(), N = q.fineLeaves ? 40 : 24;
+export function personGeometry() {
+  const s = new Sculpt(), N = 32;
   // +z faces the camera, so the back of the person is +z. Weight rests on the right leg.
 
   // legs and boots
@@ -126,74 +125,5 @@ export function buildFigure(uniforms, q) {
   // the one note of vermilion: a marker ribbon tied to the pack
   s.tube([[-0.082, 1.02, 0.362], [-0.088, 0.965, 0.374], [-0.080, 0.90, 0.368], [-0.093, 0.845, 0.362]], [0.013, 0.017, 0.016, 0.010], 6, RED, 0.2, { flat: 0.35 });
 
-  const mat = new THREE.ShaderMaterial({
-    uniforms,
-    side: THREE.DoubleSide,
-    vertexShader: /* glsl */ `
-      attribute vec3 tint; attribute float gloss;
-      uniform float uTime;
-      varying vec3 vP, vN, vC, vO; varying float vG;
-      void main() {
-        vec3 p = position;
-        float breath = sin(uTime * 1.15) * 0.5 + 0.5;
-        p.z += breath * 0.006 * smoothstep(0.9, 1.3, p.y);
-        p.y += breath * 0.0035 * smoothstep(0.9, 1.3, p.y);
-        float hem = smoothstep(1.0, 0.5, p.y) * step(0.34, p.y) * step(length(tint - vec3(0.55, 0.475, 0.345)), 0.01);
-        p.x += sin(uTime * 0.9 + p.z * 5.0) * 0.010 * hem;
-        vec4 w = modelMatrix * vec4(p, 1.0);
-        vP = w.xyz; vO = position; vN = mat3(modelMatrix) * normal; vC = tint; vG = gloss;
-        gl_Position = projectionMatrix * viewMatrix * w;
-      }`,
-    fragmentShader: LIGHT_GLSL + /* glsl */ `
-      varying vec3 vP, vN, vC, vO; varying float vG;
-      void main() {
-        vec3 V = normalize(cameraPosition - vP);
-        vec3 N = normalize(vN);
-        if (dot(N, V) < 0.0) N = -N;
-        vec4 n = texture2D(uNoise, vec2(atan(vO.z, vO.x) * 0.32, vO.y * 0.55));
-        vec3 a = vC * (0.72 + 0.5 * n.r);
-        a *= mix(0.62, 1.0, smoothstep(0.34, 0.95, vO.y));
-        N = normalize(N + (vec3(n.g, n.r, n.g) - 0.5) * 0.22);
-        // this surface is what throws the shadow, so undo figureShadow by lighting it directly
-        vec3 c = surface(vP, N, V, a, vG, 0.0);
-        vec3 L = slitPoint(vP) - vP; float d2 = dot(L, L); L *= inversesqrt(d2);
-        float edge = pow(1.0 - max(dot(N, V), 0.0), 2.2);
-        c += SLIT_COL * uGlow * (max(dot(N, L), 0.0) * 0.55 + edge * smoothstep(-0.45, 0.6, dot(N, L)) * 0.9) * a * 2.2;
-        c += SLIT_COL * uGlow * edge * smoothstep(-0.2, 0.7, dot(N, L)) * 0.16;
-        // enough moonlight on the back of the coat to read the silhouette
-        c += a * vec3(0.135, 0.132, 0.115) * (0.35 + 0.65 * max(dot(N, normalize(vec3(0.45, 0.65, 0.6))), 0.0));
-        gl_FragColor = vec4(c, 1.0);
-      }`,
-  });
-  const m = new THREE.Mesh(s.geometry(), mat);
-  m.position.set(FIGURE.x, groundY(FIGURE.x, FIGURE.z) + 0.005, FIGURE.z);
-  m.rotation.y = Math.atan2(FIGURE.x - SLIT.x, FIGURE.z - SLIT.z) * 0.6 + 0.10;
-  m.scale.setScalar(1.06);
-  m.frustumCulled = false;
-  return m;
-}
-
-export function buildSlit(uniforms) {
-  const g = new THREE.PlaneGeometry(1, 1);
-  const m = new THREE.Mesh(g, new THREE.ShaderMaterial({
-    uniforms,
-    transparent: true,
-    depthWrite: true,
-    vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
-    fragmentShader: LIGHT_GLSL + /* glsl */ `
-      varying vec2 vUv;
-      void main() {
-        float y = vUv.y * 2.0 - 1.0;
-        float taper = pow(max(1.0 - y * y, 0.0), 0.55);
-        float x = abs(vUv.x * 2.0 - 1.0) / max(taper, 0.02);
-        float core = 1.0 - smoothstep(0.35, 1.0, x);
-        if (core < 0.02) discard;
-        float shimmer = 0.94 + 0.06 * sin(uTime * 1.7 + vUv.y * 9.0);
-        gl_FragColor = vec4(mix(SLIT_COL, vec3(1.0, 0.93, 0.78), 0.65) * 15.0 * uGlow * core * shimmer, 1.0);
-      }`,
-  }));
-  m.position.set(SLIT.x, (SLIT.y0 + SLIT.y1) / 2, SLIT.z);
-  m.scale.set(0.105, SLIT.y1 - SLIT.y0, 1);
-  m.frustumCulled = false;
-  return m;
+  return s.geometry();
 }

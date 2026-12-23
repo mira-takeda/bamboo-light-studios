@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Bamboo Light Studios</title>
 <meta name="description" content="Independent AI research and game development studio in San Miguel de Allende, Mexico. What does it mean to understand?">
-<meta name="theme-color" content="#060a09">
-<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#f4f2ee">
+<meta name="color-scheme" content="light">
 <link rel="canonical" href="https://bamboolightstudios.com/">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Bamboo Light Studios">
@@ -17,12 +17,13 @@
 <link rel="icon" href="./icon.svg" type="image/svg+xml">
 <link rel="preload" href="./fonts/anton.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/src/style.css">
+<noscript><style>.painting { background-image: url(./art/hero-wide.webp); } @media (max-aspect-ratio: 1/1) { .painting { background-image: url(./art/hero-tall.webp); } }</style></noscript>
 </head>
 <body>
 <a class="skip" href="#research">Skip to research</a>
 
 <header class="hero" id="top">
-  <div class="forest" aria-hidden="true"><canvas id="forest"></canvas></div>
+  <div class="painting" aria-hidden="true"><canvas id="painting"></canvas></div>
 
   <nav class="nav" aria-label="Main">
     <a href="#research">Research</a>
@@ -61,7 +62,10 @@
 
 <main>
   <section class="chapter" id="research" aria-labelledby="h-research">
-    <h2 id="h-research">Research</h2>
+    <div class="lead">
+      <h2 id="h-research">Research</h2>
+      <p>Each drawing is only as finished as the work it stands for.</p>
+    </div>
 
     <article class="file" id="tiny-learner">
       <h3>Tiny Learner</h3>
@@ -76,9 +80,10 @@
         </dl>
         <p class="links"><a href="https://github.com/mira-takeda/tiny-learner">Code and research notes</a><a href="https://mira-takeda.github.io/tiny-learner/">Interactive concept</a></p>
       </div>
+      <img class="plate" src="/art/tiny-learner.webp" width="1500" height="1180" loading="lazy" decoding="async" alt="Ink and watercolor drawing: a small two-legged machine carries a yellow block across the circuit board of a computer, trailing a red cable, with other simple shapes around it.">
     </article>
 
-    <article class="file" id="continuum">
+    <article class="file flip" id="continuum">
       <h3>Continuum</h3>
       <div class="body">
         <p class="ask">What should an assistant still know when a new session begins?</p>
@@ -91,6 +96,7 @@
         </dl>
         <p class="links"><a href="https://github.com/mira-takeda/continuum">Code and experiments</a></p>
       </div>
+      <img class="plate" src="/art/continuum.webp" width="1700" height="1100" loading="lazy" decoding="async" alt="Ink and watercolor drawing: a person stands before four tall tape machines joined by one unbroken red tape.">
     </article>
 
     <article class="file" id="minimal-intelligence">
@@ -105,13 +111,14 @@
           <dd>Exploratory research. There are no results to report and no public repository yet.</dd>
         </dl>
       </div>
+      <img class="plate" src="/art/minimal-intelligence.webp" width="1600" height="1120" loading="lazy" decoding="async" alt="Half-painted drawing: a sphere with one lens turns inside three rings, able to look anywhere. Beside it, still only in ink, a single needle hangs over one point in a field of many.">
     </article>
   </section>
 
   <section class="chapter" id="projects" aria-labelledby="h-projects">
     <h2 id="h-projects">Projects</h2>
 
-    <article class="file" id="labyraze">
+    <article class="file flip" id="labyraze">
       <h3>LabyRaze</h3>
       <div class="body">
         <p class="ask">What changes in a maze when your rival wants the same things you do?</p>
@@ -124,6 +131,7 @@
         </dl>
         <p class="links"><a href="https://mira-takeda.github.io/LabyRaze/">Play LabyRaze</a><a href="https://github.com/mira-takeda/LabyRaze">Source code</a></p>
       </div>
+      <img class="plate" src="/art/labyraze.webp" width="1500" height="1240" loading="lazy" decoding="async" alt="Ink and watercolor drawing: a maze seen from above, with a person holding a lamp, pumpkins in the corridors and a creature of dark smoke moving between the walls.">
     </article>
 
     <article class="file" id="aula-semilla">
@@ -139,12 +147,13 @@
         </dl>
         <p class="links"><a href="https://github.com/mira-takeda/aula-semilla">Source code and guide</a></p>
       </div>
+      <img class="plate" src="/art/aula-semilla.webp" width="1500" height="1240" loading="lazy" decoding="async" alt="Ink and watercolor drawing: a sturdy portable computer on a school desk, its cable unplugged, with a young plant growing out of an open bay.">
     </article>
   </section>
 
   <section class="chapter studio" id="studio" aria-labelledby="h-studio">
     <h2 id="h-studio">Studio</h2>
-    <div class="file">
+    <div class="file plain">
       <h3>Satoru Takeda</h3>
       <div class="body">
         <p class="ask">Independent AI research and game development studio in San Miguel de Allende, Mexico.</p>
@@ -161,7 +170,7 @@
   <p><a class="mail" href="mailto:satoru@bamboolightstudios.com">satoru@<wbr>bamboolightstudios.com</a></p>
   <div class="colophon">
     <p>Bamboo Light Studios, San Miguel de Allende, Mexico</p>
-    <p><a href="./licenses/">Licenses</a> <a href="#top">Back to the forest</a></p>
+    <p><a href="./licenses/">Licenses</a> <a href="#top">Back to the top</a></p>
   </div>
 </footer>
 

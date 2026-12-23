@@ -1,9 +1,10 @@
 import { dress } from './brush.js';
+import { setMotion } from './motion.js';
 
 /* Everything here is an enhancement. The page is complete without this file. */
 dress();
 
-const canvas = document.getElementById('forest');
+const canvas = document.getElementById('painting');
 const holder = canvas.parentElement;
 const picker = document.getElementById('graphics');
 const sound = document.getElementById('sound');
@@ -20,7 +21,7 @@ if (!asked && navigator.connection?.saveData) choice = 'off';
 picker.value = choice;
 document.querySelector('.controls').hidden = false;
 
-let forest = null, loading = null;
+let scene = null, loading = null;
 const auto = picker.querySelector('[value="auto"]');
 const label = (tier) => { auto.textContent = choice === 'auto' && tier ? `Auto (${tier})` : 'Auto'; };
 
@@ -33,19 +34,18 @@ function supported() {
 }
 
 async function wake() {
-  if (forest || loading) return loading;
-  holder.classList.add('loading');
+  if (scene || loading) return loading;
   loading = (async () => {
     try {
-      const { createScene } = await import('./scene/index.js');
-      forest = await createScene(canvas, { choice: choice === 'off' ? 'auto' : choice, still: calm.matches, onTier: label });
+      const { createScene } = await import('./art/index.js');
+      scene = await createScene(canvas, { choice: choice === 'off' ? 'auto' : choice, still: calm.matches, onTier: label });
       canvas.classList.add('ready');
+      delete holder.dataset.fallback;
     } catch (e) {
-      console.info('Forest shown as an illustration:', e.message);
+      console.info('Shown as a still image:', e.message);
       holder.dataset.fallback = 'true';
       picker.closest('label').hidden = true;
     }
-    holder.classList.remove('loading');
     loading = null;
   })();
   return loading;
@@ -53,19 +53,24 @@ async function wake() {
 
 if (!supported()) { holder.dataset.fallback = 'true'; picker.closest('label').style.display = 'none'; }
 else if (choice !== 'off') {
-  // text first: start the forest once the page has painted
+  // text first: start painting once the page has painted
   requestAnimationFrame(() => setTimeout(wake, 0));
-}
+} else holder.dataset.fallback = 'true';
 
 picker.addEventListener('change', async () => {
   choice = picker.value;
   store.set('bls-graphics', choice);
-  if (choice === 'off') { forest?.setStill(true); label(null); return; }
-  if (!forest) { await wake(); return; }
-  forest.setQuality(choice);
-  forest.setStill(calm.matches);
+  if (choice === 'off') { scene?.setStill(true); label(null); return; }
+  if (!scene) { await wake(); return; }
+  scene.setQuality(choice);
+  scene.setStill(calm.matches);
 });
-calm.addEventListener('change', () => forest?.setStill(calm.matches || choice === 'off'));
+calm.addEventListener('change', () => scene?.setStill(calm.matches || choice === 'off'));
+
+// the flight and the drawings follow the same two switches: Still, and the system's reduced motion
+const move = () => setMotion(!calm.matches && choice !== 'off');
+document.fonts.ready.then(move);
+picker.addEventListener('change', move); calm.addEventListener('change', move);
 
 let air = null;
 sound.addEventListener('click', async () => {

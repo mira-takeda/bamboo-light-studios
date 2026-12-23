@@ -14,8 +14,8 @@ const page = async (b, o = {}, q = '') => {
   if (o.init) await p.addInitScript(o.init);
   await p.goto(URL_ + q); return p;
 };
-const data = (p) => p.evaluate(() => ({ ...document.getElementById('forest').dataset }));
-const ready = (p) => p.waitForSelector('#forest.ready', { state: 'attached', timeout: 45000 });
+const data = (p) => p.evaluate(() => ({ ...document.getElementById('painting').dataset }));
+const ready = (p) => p.waitForSelector('#painting.ready', { state: 'attached', timeout: 45000 });
 
 async function plain() { // everything that does not need the 3D scene
   const b = await open(['--disable-3d-apis']);
@@ -27,7 +27,7 @@ async function plain() { // everything that does not need the 3D scene
       const R = (s) => document.querySelector(s).getBoundingClientRect();
       const hit = (a, b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
       const nameRange = document.createRange(); nameRange.selectNodeContents(document.querySelector('.name')); const n = nameRange.getBoundingClientRect();
-      return { over: document.documentElement.scrollWidth - innerWidth, clash: hit(R('.explore'), R('.foot')) || hit(R('.nav'), R('.kanji')) || hit(R('.nav'), n), right: n.right / innerWidth, fonts: [...document.fonts].filter((f) => f.status === 'loaded').length };
+      return { over: document.documentElement.scrollWidth - innerWidth, clash: hit(R('.explore'), R('.foot')) || hit(R('.nav'), R('.kanji')) || hit(R('.nav'), n) || (innerWidth > innerHeight && n.right > innerWidth * 0.56), right: n.right / innerWidth, fonts: [...document.fonts].filter((f) => f.status === 'loaded').length };
     });
     check(`${width}×${height}: sin desborde ni choques de texto`, m.over <= 0 && !m.clash && m.right < 1, `título hasta ${(m.right * 100).toFixed(0)} %, ${m.fonts} fuentes`);
     if (p.errors.length) check(`${width}×${height}: consola limpia`, false, p.errors.join(' | '));
@@ -35,8 +35,10 @@ async function plain() { // everything that does not need the 3D scene
   }));
   const p = await page(b);
   await p.waitForSelector('[data-fallback]');
-  check('Sin WebGL: ilustración y contenido completos', await p.evaluate(() => getComputedStyle(document.querySelector('.forest')).backgroundImage.includes('forest') && document.querySelectorAll('article').length === 6));
+  check('Sin WebGL: ilustración y contenido completos', await p.evaluate(() => getComputedStyle(document.querySelector('.painting')).backgroundImage.includes('hero-') && document.querySelectorAll('article').length === 6));
   check('Sin WebGL: no se ofrece el control de gráficos', !(await p.locator('.graphics').isVisible()));
+  await p.evaluate(async () => { for (const i of document.images) { i.loading = 'eager'; await i.decode().catch(() => {}); } });
+  check('Láminas cargadas y con descripción', await p.evaluate(() => document.images.length === 6 && [...document.images].every((i) => i.naturalWidth > 900 && i.alt.length > 40)));
   // keyboard
   const stops = [];
   for (let i = 0; i < 9; i++) { await p.keyboard.press('Tab'); stops.push(await p.evaluate(() => { const e = document.activeElement, s = getComputedStyle(e); return [e.textContent.trim().split('\n')[0].slice(0, 18), s.outlineStyle !== 'none']; })); }
@@ -75,6 +77,33 @@ async function plain() { // everything that does not need the 3D scene
   await b.close();
 }
 
+async function moving() { // between sections; needs no 3D
+  const b = await open(['--disable-3d-apis']);
+  const p = await page(b); await p.waitForSelector('.flight', { state: 'attached' });
+  await p.waitForTimeout(500); const total = await p.evaluate(() => document.documentElement.scrollHeight), hidden = () => p.evaluate(() => [...document.querySelectorAll('h3, .opening, article img')].filter((e) => { const r = e.getBoundingClientRect(); return r.top > 0 && r.bottom < innerHeight * 0.8 && (e.classList.contains('wait')); }).map((e) => e.textContent || e.src));
+  let bad = []; const seen = new Set();
+  for (let y = 0; y < total; y += 300) { await p.evaluate((v) => scrollTo(0, v), y); await p.waitForTimeout(150); let h = await hidden(); if (h.length) { await p.waitForTimeout(700); h = await hidden(); } bad.push(...h.map((x) => y + ' ' + x.split('/').pop())); if (await p.locator('canvas.plate, canvas.plan').count()) seen.add(y); }
+  check('Al bajar, todo título y lámina a la vista aparece', bad.length === 0, bad.join(', '));
+  check('Las láminas se pintan al llegar', seen.size > 5);
+  await p.waitForTimeout(3600);
+  const left = await p.evaluate(() => [...document.querySelectorAll('.wait, .under, canvas.plate, canvas.plan')].map((e) => e.tagName + '.' + e.className + ' ' + (e.src || e.textContent).slice(-24)));
+  check('Al terminar quedan las imágenes completas', left.length === 0, left.join(', '));
+  const grown = await p.evaluate(() => document.documentElement.scrollHeight) - total;
+  check('El vuelo no alarga la página ni estorba clics', grown === 0 && await p.evaluate(() => getComputedStyle(document.querySelector('.flight')).pointerEvents === 'none'), `${grown} px`);
+  await p.selectOption('#graphics', 'off').catch(() => {});
+  check('Consola limpia con movimiento', p.errors.length === 0, p.errors.join(' | ')); await p.context().close();
+  const j = await page(b); await j.waitForSelector('.flight', { state: 'attached' }); await j.locator('.nav a', { hasText: 'Studio' }).click(); await j.waitForTimeout(900);
+  const q = await page(b); await q.waitForSelector('.flight', { state: 'attached' }); const at = (s) => q.evaluate((x) => { const r = document.querySelector(x).getBoundingClientRect(); scrollBy(0, r.top - 40); }, s);
+  const sizes = {}; for (const id of ['tiny-learner', 'aula-semilla']) { await at(`#${id} img`); await q.waitForTimeout(250); await at(`#${id} img`); const f = []; for (let i = 0; i < 4; i++) { await q.waitForTimeout(i === 3 ? 2500 : 550); f.push(Math.round((await q.screenshot({ clip: { x: 200, y: 80, width: 480, height: 340 } })).length / 1024)); } sizes[id] = f; }
+  check('En pantalla se ve cómo se pinta', Object.values(sizes).every((f) => f[1] > 12 && f[3] >= f[0]), JSON.stringify(sizes) + ' KB por captura'); await q.context().close();
+  check('Salto directo a Studio: el título se ve', await j.evaluate(() => !document.querySelector('#studio h3').classList.contains('wait'))); await j.context().close();
+  const r = await page(b, { reducedMotion: 'reduce' }); await r.waitForTimeout(700);
+  check('Movimiento reducido: sin vuelo y todo visible', await r.evaluate(() => !document.querySelector('.flight, .wait'))); await r.context().close();
+  const o = await page(b, {}, '?graphics=off'); await o.waitForTimeout(700);
+  check('Still: sin vuelo y todo visible', await o.evaluate(() => !document.querySelector('.flight, .wait')));
+  await b.close();
+}
+
 async function scene() { // needs the GPU: one page at a time so timings mean something
   const b = await open(gpu);
   let t = Date.now(); let p = await page(b); await ready(p); const boot = Date.now() - t;
@@ -95,9 +124,9 @@ async function scene() { // needs the GPU: one page at a time so timings mean so
   check('Opción Still congela la escena', (await data(p)).running === 'false');
   await p.selectOption('#graphics', 'low'); await p.waitForTimeout(900);
   check('Cambio manual de nivel', (await data(p)).tier === 'low' && (await data(p)).running === 'true');
-  await p.evaluate(() => { const c = document.getElementById('forest'), e = c.getContext('webgl2').getExtension('WEBGL_lose_context'); e.loseContext(); setTimeout(() => e.restoreContext(), 400); });
+  await p.evaluate(() => { const c = document.getElementById('painting'), e = c.getContext('webgl2').getExtension('WEBGL_lose_context'); e.loseContext(); setTimeout(() => e.restoreContext(), 400); });
   await p.waitForTimeout(3500);
-  check('Se recupera si el navegador pierde la GPU', (await data(p)).running === 'true' && await p.locator('#forest.ready').count() === 1);
+  check('Se recupera si el navegador pierde la GPU', (await data(p)).running === 'true' && await p.locator('#painting.ready').count() === 1);
   await p.context().close();
   p = await page(b, { reducedMotion: 'reduce' }); await ready(p); await p.waitForTimeout(400);
   const r1 = await data(p); await p.waitForTimeout(900); const r2 = await data(p);
@@ -110,6 +139,7 @@ async function scene() { // needs the GPU: one page at a time so timings mean so
   await b.close();
 }
 const only = process.argv[2];
-await Promise.all([only !== 'scene' && plain(), only !== 'plain' && scene()].filter(Boolean));
+const parts = { plain, moving, scene };
+await Promise.all(Object.keys(parts).filter((k) => !only || k === only).map((k) => parts[k]()));
 console.log(`\n${results.filter(Boolean).length} de ${results.length} pruebas pasan`);
 process.exit(results.every(Boolean) ? 0 : 1);
