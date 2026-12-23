@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bamboo Light Studios</title>
+<meta name="description" content="Independent AI research and game development studio in San Miguel de Allende, Mexico. What does it mean to understand?">
+<meta name="theme-color" content="#f4f2ee">
+<meta name="color-scheme" content="light">
+<link rel="canonical" href="https://bamboolightstudios.com/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Bamboo Light Studios">
+<meta property="og:description" content="Independent AI research and game development studio in San Miguel de Allende, Mexico.">
+<meta property="og:url" content="https://bamboolightstudios.com/">
+<meta property="og:image" content="https://bamboolightstudios.com/social.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="./icon.svg" type="image/svg+xml">
+<link rel="preload" href="./fonts/anton.woff2" as="font" type="font/woff2" crossorigin>
+<noscript><style>.painting{background-image:url(./art/hero-wide.webp)}@media (max-aspect-ratio:1){.painting{background-image:url(./art/hero-tall.webp)}}</style></noscript>
+  <script type="module" crossorigin src="./assets/index-CP2ebgvj.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-Dy-iGIWm.css">
+</head>
+<body>
+<a class="skip" href="#research">Skip to research</a>
+
+<header class="hero" id="top">
+  <div class="painting" aria-hidden="true"><canvas id="painting"></canvas></div>
+
+  <nav class="nav" aria-label="Main">
+    <a href="#research">Research</a>
+    <a href="#projects">Projects</a>
+    <a href="#studio">Studio</a>
+    <a href="#contact">Contact</a>
+  </nav>
+
+  <div class="title">
+    <p class="kanji" lang="ja">竹林に差し込む光<i class="seal" aria-hidden="true"></i></p>
+    <h1><span class="name">Bamboo Light</span> <span class="studios">Studios</span></h1>
+    <p class="question">What does it mean to understand?</p>
+    <a class="explore" href="#research">Explore research <span aria-hidden="true">↓</span></a>
+  </div>
+
+  <div class="foot">
+    <p class="place">San Miguel de Allende, MX</p>
+    <div class="controls" hidden>
+      <label class="graphics">Graphics
+        <select id="graphics">
+          <option value="auto">Auto</option>
+          <option value="low">Low</option>
+          <option value="medium">Medium</option>
+          <option value="high">High</option>
+          <option value="ultra">Ultra</option>
+          <option value="off">Still</option>
+        </select>
+      </label>
+      <button class="sound" id="sound" type="button" aria-pressed="false">
+        <svg viewBox="0 0 46 26" width="46" height="26" aria-hidden="true"><path d="M1 12v2M7 10v6M13 7v12M19 10v6M25 2v22M31 7v12M37 10v6M43 12v2"/></svg>
+        <span>Sound Off</span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="chapter" id="research" aria-labelledby="h-research">
+    <div class="lead">
+      <h2 id="h-research">Research</h2>
+      <p>Each drawing is only as finished as the work it stands for.</p>
+    </div>
+
+    <article class="file" id="tiny-learner">
+      <h3>Tiny Learner</h3>
+      <div class="body">
+        <p class="ask">Can a small system keep the skills it has learned, and reuse them when conditions change?</p>
+        <p>Machines that follow instructions stop being useful when the situation is not in the instructions. Tiny Learner asks whether a compact model that runs on an ordinary processor can go on learning, hold on to earlier abilities, and apply them to combinations it has never practiced.</p>
+        <dl>
+          <dt>Method</dt>
+          <dd>Tasks arrive one after another. Acquisition, retention, transfer and interference are measured separately, with controls and tasks held back from training. Written in Python and NumPy, without a graphics card.</dd>
+          <dt>Status</dt>
+          <dd>Active experimental prototype, begun for the Meta Global AI Developer Hackathon 2026. The applications shown on its site are possible directions, not finished systems.</dd>
+        </dl>
+        <p class="links"><a href="https://github.com/mira-takeda/tiny-learner">Code and research notes</a><a href="https://mira-takeda.github.io/tiny-learner/">Interactive concept</a></p>
+      </div>
+      <img class="plate" src="./art/tiny-learner.webp" width="1500" height="1180" loading="lazy" decoding="async" alt="Ink and watercolor drawing: a small two-legged machine carries a yellow block across the circuit board of a computer, trailing a red cable, with other simple shapes around it.">
+    </article>
+
+    <article class="file flip" id="continuum">
+      <h3>Continuum</h3>
+      <div class="body">
+        <p class="ask">What should an assistant still know when a new session begins?</p>
+        <p>Continuum is a local web interface for Muse Code that adds lasting memory and project context. A new conversation starts clean, yet remembers earlier decisions. Facts from one project stay out of the others, and corrections replace old entries openly instead of overwriting them in silence.</p>
+        <dl>
+          <dt>Method</dt>
+          <dd>Memories, transcripts and project notes are kept on your own computer as readable text files. Muse Code remains the agent. Continuum decides what context to hand it.</dd>
+          <dt>Status</dt>
+          <dd>Working prototype, built during the Meta Global AI Developer Hackathon 2026. The repository documents its benchmarks and their limits. It is an independent project, not endorsed by Meta.</dd>
+        </dl>
+        <p class="links"><a href="https://github.com/mira-takeda/continuum">Code and experiments</a></p>
+      </div>
+      <img class="plate" src="./art/continuum.webp" width="1700" height="1100" loading="lazy" decoding="async" alt="Ink and watercolor drawing: a person stands before four tall tape machines joined by one unbroken red tape.">
+    </article>
+
+    <article class="file" id="minimal-intelligence">
+      <h3>Minimal Intelligence</h3>
+      <div class="body">
+        <p class="ask">When is a system only looking around, and when is it running a test that could prove it wrong?</p>
+        <p>Both can look the same from the outside. An agent tries something and watches what happens. But exploring gathers observations, while a test is chosen because one of its outcomes would rule an idea out. This inquiry looks for a way to tell them apart.</p>
+        <dl>
+          <dt>Method</dt>
+          <dd>Still open. The first task is to define the difference precisely enough that it could be checked in a very small system.</dd>
+          <dt>Status</dt>
+          <dd>Exploratory research. There are no results to report and no public repository yet.</dd>
+        </dl>
+      </div>
+      <img class="plate" src="./art/minimal-intelligence.webp" width="1600" height="1120" loading="lazy" decoding="async" alt="Half-painted drawing: a sphere with one lens turns inside three rings, able to look anywhere. Beside it, still only in ink, a single needle hangs over one point in a field of many.">
+    </article>
+  </section>
+
+  <section class="chapter" id="projects" aria-labelledby="h-projects">
+    <h2 id="h-projects">Projects</h2>
+
+    <article class="file flip" id="labyraze">
+      <h3>LabyRaze</h3>
+      <div class="body">
+        <p class="ask">What changes in a maze when your rival wants the same things you do?</p>
+        <p>An endless Halloween arcade game for the browser. You free captives from a maze that is generated anew each level, while Shadow Bite, a hunter made of smoke, roams the same corridors and competes with you for what is in them.</p>
+        <dl>
+          <dt>Method</dt>
+          <dd>Seeded procedural mazes and an autonomous opponent that plays towards its own way of winning. Characters are pixel art defined in code, and sound effects are synthesized while you play.</dd>
+          <dt>Status</dt>
+          <dd>Playable, made for the Kiroween hackathon. Best with a keyboard on a desktop browser.</dd>
+        </dl>
+        <p class="links"><a href="https://mira-takeda.github.io/LabyRaze/">Play LabyRaze</a><a href="https://github.com/mira-takeda/LabyRaze">Source code</a></p>
+      </div>
+      <img class="plate" src="./art/labyraze.webp" width="1500" height="1240" loading="lazy" decoding="async" alt="Ink and watercolor drawing: a maze seen from above, with a person holding a lamp, pumpkins in the corridors and a creature of dark smoke moving between the walls.">
+    </article>
+
+    <article class="file" id="aula-semilla">
+      <h3>Aula Semilla</h3>
+      <div class="body">
+        <p class="ask">What can one shared computer do for a classroom that has no internet?</p>
+        <p>A workspace for teachers and facilitators, in Spanish and English. It keeps classes, a lesson calendar, assessments and each student’s progress in one place, and goes on working after the connection is gone. Lessons can travel between schools on a USB drive.</p>
+        <dl>
+          <dt>Method</dt>
+          <dd>Everything needed to teach stays on the computer. Help with explaining a topic uses a cloud model when there is a connection and, where installed, a small model on the machine when there is not.</dd>
+          <dt>Status</dt>
+          <dd>Working prototype with a demonstration classroom of fictional students. A public download is still pending.</dd>
+        </dl>
+        <p class="links"><a href="https://github.com/mira-takeda/aula-semilla">Source code and guide</a></p>
+      </div>
+      <img class="plate" src="./art/aula-semilla.webp" width="1500" height="1240" loading="lazy" decoding="async" alt="Ink and watercolor drawing: a sturdy portable computer on a school desk, its cable unplugged, with a young plant growing out of an open bay.">
+    </article>
+  </section>
+
+  <section class="chapter studio" id="studio" aria-labelledby="h-studio">
+    <h2 id="h-studio">Studio</h2>
+    <div class="file plain">
+      <h3>Satoru Takeda</h3>
+      <div class="body">
+        <p class="ask">Independent AI research and game development studio in San Miguel de Allende, Mexico.</p>
+        <p>The research here studies how small systems learn, remember and find out they are wrong. The games are another way of asking: a rule, a rival and a person deciding what to do next.</p>
+        <p>Experiments, prototypes and proposals are labelled as what they are.</p>
+        <p class="links"><a href="https://github.com/mira-takeda">GitHub profile</a></p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="contact" id="contact">
+  <h2>Contact</h2>
+  <p><a class="mail" href="mailto:satoru@bamboolightstudios.com">satoru@<wbr>bamboolightstudios.com</a></p>
+  <div class="colophon">
+    <p>Bamboo Light Studios, San Miguel de Allende, Mexico</p>
+    <p><a href="./licenses/">Licenses</a> <a href="#top">Back to the top</a></p>
+  </div>
+</footer>
+
+</body>
+</html>
